@@ -127,7 +127,6 @@ def generate_study_material(note_id: int, db: Session = db_get):
         note_id=note.id,
         summary=study_material.summary,
         questions=[q.model_dump() for q in study_material.questions],
-        created_at=datetime,
     )
     db.add(record)
     db.commit()
@@ -136,8 +135,9 @@ def generate_study_material(note_id: int, db: Session = db_get):
 
 @app.get("/notes/{note_id}/study", response_model=list[StudyRecordOut])
 def list_study_records(note_id: int, db: Session = db_get):
+    if not db.get(Note, note_id):
+        raise HTTPException(status_code=404, detail="Note does not exist")
+
     stmt = select(StudyRecord).where(StudyRecord.note_id == note_id)
-    records = db.scalars(stmt).all()
-    if records:
-        return records
-    raise HTTPException(status_code=404, detail="No study records found for this note.")
+    return db.scalars(stmt).all()
+    
