@@ -56,6 +56,7 @@ class NoteOut(BaseModel):
     title: str
     content: str
 
+
 class StudyRecordOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -83,10 +84,11 @@ def create_note(note: NoteCreate, db: Session = db_get):
 
 
 @app.get("/notes", status_code=200, response_model=list[NoteOut])
-def list_notes(db: Session = db_get):
+def list_notes(search: str | None = None, db: Session = db_get):
     stmt = select(Note)
-    res = db.scalars(statement=stmt).all()
-    return res
+    if search:
+        stmt = stmt.where(Note.title.ilike(f"%{search}%") | Note.content.ilike(f"%{search}%"))
+    return db.scalars(statement=stmt).all()
 
 
 @app.get("/notes/{note_id}", status_code=200, response_model=NoteOut)
@@ -94,9 +96,7 @@ def get_note(note_id: int, db: Session = db_get):
     find_id = db.get(Note, note_id)
     if find_id:
         return find_id
-    raise HTTPException(
-        status_code=404, detail="Note does not exist"
-    )
+    raise HTTPException(status_code=404, detail="Note does not exist")
 
 
 @app.post("/notes/{note_id}/study", response_model=gsm.StudyMaterial)
@@ -104,9 +104,7 @@ def generate_study_material(note_id: int, db: Session = db_get):
 
     note = db.get(Note, note_id)
     if not note:
-        raise HTTPException(
-            status_code=404, detail="Note does not exist"
-        )
+        raise HTTPException(status_code=404, detail="Note does not exist")
     print("found note, calling Gemini")
 
     try:
@@ -122,26 +120,24 @@ def generate_study_material(note_id: int, db: Session = db_get):
     print("Gemini Replied")
     if not study_material.is_study_material:
         raise HTTPException(
-            status_code=422,detail="Insufficient information to generate study material.",
+            status_code=422,
+            detail="Insufficient information to generate study material.",
         )
     record = StudyRecord(
         note_id=note.id,
         summary=study_material.summary,
         questions=[q.model_dump() for q in study_material.questions],
-        created_at=datetime
+        created_at=datetime,
     )
     db.add(record)
     db.commit()
     return study_material
-    
-@app.get('/notes/{note_id}/study', response_model=list[StudyRecordOut])
+
+
+@app.get("/notes/{note_id}/study", response_model=list[StudyRecordOut])
 def list_study_records(note_id: int, db: Session = db_get):
     stmt = select(StudyRecord).where(StudyRecord.note_id == note_id)
     records = db.scalars(stmt).all()
     if records:
         return records
-    raise HTTPException(
-        status_code=404, detail="No study records found for this note."
-    )
-    
-    
+    raise HTTPException(status_code=404, detail="No study records found for this note.")
