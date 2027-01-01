@@ -3,7 +3,7 @@
 ## What it does
 
 1. It summarises the note given to it and simplifies them.
-2. It generates Quizzes to study in a question and answer pattern
+2. It generates quizzes to study in a question and answer pattern
 3. It saves both note and study_material history that can be accessed again.
 
 ## Tech stack
@@ -12,7 +12,7 @@
 2. FastAPI: Used for the web frameworks and routing
 3. Pydantic: Used to check incoming and outgoing data and validates their proper shape/format.
 4. SQLAlchemy: Used to connect python with the database
-5. Sqlite: The actual database which stores the notes and study materials generated.
+5. SQLite: The actual database which stores the notes and study materials generated.
 6. Google Gemini API: The Model Used for the quiz and summary generation
 
 ## Installation
