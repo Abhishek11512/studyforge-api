@@ -56,6 +56,14 @@ class NoteOut(BaseModel):
     title: str
     content: str
 
+class StudyRecordOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    note_id: int
+    summary: str
+    questions: list[gsm.QuizQuestion]
+    created_at: datetime
+
 
 def get_db():
     with sessionLocal() as db:
@@ -120,7 +128,20 @@ def generate_study_material(note_id: int, db: Session = db_get):
         note_id=note.id,
         summary=study_material.summary,
         questions=[q.model_dump() for q in study_material.questions],
-        )
+        created_at=datetime
+    )
     db.add(record)
     db.commit()
     return study_material
+    
+@app.get('/notes/{note_id}/study', response_model=list[StudyRecordOut])
+def list_study_records(note_id: int, db: Session = db_get):
+    stmt = select(StudyRecord).where(StudyRecord.note_id == note_id)
+    records = db.scalars(stmt).all()
+    if records:
+        return records
+    raise HTTPException(
+        status_code=404, detail="No study records found for this note."
+    )
+    
+    
