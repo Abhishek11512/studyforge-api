@@ -37,15 +37,15 @@ Notes:
             "response_mime_type": "application/json",
             "response_schema": StudyMaterial,
         },
-    )
+    )    
     return StudyMaterial.model_validate_json(response.text)
 
+#for Test only!!
+# if __name__ == "__main__":
+#     notes = """abcdef xchsdee qwerty vwxyz""" 
 
-if __name__ == "__main__":
-    notes = """abcdef xchsdee qwerty vwxyz"""
-
-    material = generate_study_material(notes)
-    for item in material.questions:
-        print("Question:", item.question)
-        print("Answer:", item.answer)
-    print(material.summary)
+#     material = generate_study_material(notes)
+#     for item in material.questions:
+#         print("Question:", item.question)
+#         print("Answer:", item.answer)
+#     print(material.summary)

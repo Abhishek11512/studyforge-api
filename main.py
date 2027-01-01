@@ -1,8 +1,10 @@
+from datetime import datetime
+
 import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from google.genai import errors
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import create_engine, select
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy import JSON, ForeignKey, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 import ai as gsm
@@ -21,6 +23,15 @@ class Note(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
     content: Mapped[str]
+
+
+class StudyRecord(Base):
+    __tablename__ = "study_records"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    note_id: Mapped[int] = mapped_column(ForeignKey("notes.id"))
+    summary: Mapped[str]
+    questions: Mapped[list[dict]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(default=func.now())
 
 
 Base.metadata.create_all(engine)
@@ -75,29 +86,41 @@ def get_note(note_id: int, db: Session = db_get):
     find_id = db.get(Note, note_id)
     if find_id:
         return find_id
-    raise HTTPException(status_code=404, detail="Note does not exist")
+    raise HTTPException(
+        status_code=404, detail="Note does not exist"
+    )
 
 
 @app.post("/notes/{note_id}/study", response_model=gsm.StudyMaterial)
 def generate_study_material(note_id: int, db: Session = db_get):
-    
+
     note = db.get(Note, note_id)
     if not note:
-        raise HTTPException(status_code=404, detail="Note does not exist")
+        raise HTTPException(
+            status_code=404, detail="Note does not exist"
+        )
     print("found note, calling Gemini")
 
-    try: 
+    try:
         study_material = gsm.generate_study_material(note.content)
     except (errors.APIError, httpx.TimeoutException):
-            raise HTTPException(
-                status_code=503, detail="AI Service unavailable. Try again later. "
-            )
-    
+        raise HTTPException(
+            status_code=503, detail="AI Service unavailable. Try again later. "
+        )
+    except ValidationError as e:
+        print("Bad AI response:", e)
+        raise HTTPException(status_code=502, detail="Bad AI response. Try again later.")
+
     print("Gemini Replied")
     if not study_material.is_study_material:
         raise HTTPException(
-            status_code=422,
-            detail="Insufficient information to generate study material.",
+            status_code=422,detail="Insufficient information to generate study material.",
         )
+    record = StudyRecord(
+        note_id=note.id,
+        summary=study_material.summary,
+        questions=[q.model_dump() for q in study_material.questions],
+        )
+    db.add(record)
+    db.commit()
     return study_material
-    

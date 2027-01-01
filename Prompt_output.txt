@@ -4,6 +4,26 @@ notes = """Normalization in DBMS is the process of organizing data to reduce red
 First Normal Form (1NF) requires that all column values be atomic and there are no repeating groups.
 Second Normal Form (2NF) removes partial dependencies on a composite primary key."""
 
+Study material generated here: 
+{
+  "summary": "Normalization in DBMS is the process of organizing data to reduce redundancy and improve data integrity.",
+  "questions": [
+    {
+      "question": "What is normalization in DBMS?",
+      "answer": "It is the process of organizing data to reduce redundancy and improve data integrity."
+    },
+    {
+      "question": "What does normalization reduce?",
+      "answer": "Redundancy."
+    },
+    {
+      "question": "What does normalization improve?",
+      "answer": "Data integrity."
+    }
+  ],
+  "is_study_material": true
+}
+
 
 Question: What is normalization in DBMS?
 Answer: The process of organizing data to reduce redundancy and improve data integrity.
