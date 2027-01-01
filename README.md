@@ -77,13 +77,12 @@ Use: CTRL + C in the FastAPI terminal to stop the server.
 | 404 | The note ID doesn't Exist |
 | 503 | Occurs due to model unavailability or workload. Please try again after sometime or keep trying till it recovers |
 | 500 | Unexpected Server Error |
-| 502 | It Arises due to bad ai response or a validation error |
+| 502 | It Arises due to bad AI response or a validation error |
 | 422 | Invalid input or notes too thin to generate something |
 
 ## Known Limitations
 
 1. It generates only 3 questions and answers.
-2. It has no real users and is meant as a project work
-3. No user accounts so anyone with the access can read all records
-4. Questions are majorly just recalling the notes and Ai answers should always be checked 
+2. No user accounts so anyone with the access can read all records
+3. Questions are majorly recalling the notes and AI answers should always be checked.
 
