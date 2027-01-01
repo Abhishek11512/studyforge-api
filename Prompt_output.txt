@@ -75,3 +75,15 @@ Answer: The Maillard reaction.
 Question: What causes roasted coffee to lose freshness over a few weeks?
 Answer: Oxygen breaks down its aromatic oils.
 Coffee beans are seeds from the red fruit, or cherries, of the Coffea plant. After harvesting, they are processed using either the washed method for brighter flavor or the natural method for a sweeter taste. Roasting green beans at high heat causes the Maillard reaction that browns the beans and creates aroma, though oxygen eventually degrades their freshness over a few weeks.
+
+##TEST 6
+
+notes = """abcdef xchsdee qwerty vwxyz"""
+
+Question: What is the first term in the notes?
+Answer: abcdef
+Question: What term follows abcdef in the notes?
+Answer: xchsdee
+Question: What is the last term listed in the notes?
+Answer: vwxyz
+The notes consist of the sequence of terms abcdef, xchsdee, qwerty, and vwxyz.

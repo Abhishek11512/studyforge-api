@@ -2,10 +2,13 @@ import os
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from pydantic import BaseModel
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY"), http_options=types.HttpOptions(timeout=60_000)
+)
 
 
 class QuizQuestion(BaseModel):
@@ -16,18 +19,19 @@ class QuizQuestion(BaseModel):
 class StudyMaterial(BaseModel):
     summary: str
     questions: list[QuizQuestion]
+    is_study_material: bool
 
 
 def generate_study_material(content: str) -> StudyMaterial:
     prompt = f"""Summarize the notes below in a few sentences.
 Then write exactly 3 quiz questions, each with its answer.
-Use only the information in the notes.
+Use only the information in the notes. If the provided notes are not sufficient to create a summary and quiz questions,set the field is_study_material to False and leave the summary and questions fields empty."
 
 Notes:
 {content}
 """
     response = client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config={
             "response_mime_type": "application/json",
@@ -36,16 +40,12 @@ Notes:
     )
     return StudyMaterial.model_validate_json(response.text)
 
-if __name__=="__main__":
-    notes = """Coffee beans are actually the seeds found inside the red fruit of the Coffea plant, often called coffee cherries.
-After harvesting, farmers use either the washed process, which removes the fruit pulp with water for a brighter flavor, or the natural process, which dries the whole cherry in the sun for a sweeter taste.
-Green coffee beans are then roasted at high temperatures, triggering the Maillard reaction that turns them brown and develops their aroma.
-Once roasted, coffee gradually loses its freshness as oxygen breaks down its aromatic oils over a few weeks."""
 
+if __name__ == "__main__":
+    notes = """abcdef xchsdee qwerty vwxyz"""
 
     material = generate_study_material(notes)
     for item in material.questions:
         print("Question:", item.question)
-        print("Answer:",item.answer)
+        print("Answer:", item.answer)
     print(material.summary)
-    
