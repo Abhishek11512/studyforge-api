@@ -93,6 +93,13 @@ Use: CTRL + C in the FastAPI terminal to stop the server.
 Visit https://studyforge-api-235o.onrender.com/docs#/ to use the application and test. 
 APP_API_KEY=ZHSRM9DpJYWLs2PN94j5A8j05QssrUqalUuYw4Bp5mc
 
+## Running tests
+
+```
+pip install pytest
+python -m pytest -v
+```
+
 ## Working display
 
 1)<img width="1869" height="991" alt="image" src="https://github.com/user-attachments/assets/aaaf1556-e6f9-494a-9356-e378848238df" />
