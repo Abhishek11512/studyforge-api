@@ -38,6 +38,9 @@ Notes:
             "response_schema": StudyMaterial,
         },
     )    
+    if not response.text:
+        return StudyMaterial(summary="", questions=[], is_study_material=False)
+    
     return StudyMaterial.model_validate_json(response.text)
 
 #for Test only!!

@@ -1,7 +1,8 @@
+import os
 from datetime import datetime
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from google.genai import errors
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import JSON, ForeignKey, create_engine, func, select
@@ -74,6 +75,12 @@ def get_db():
 db_get = Depends(get_db)
 
 
+def check_key(x_api_key: str | None = Header(default=None)):
+    key = os.getenv("APP_API_KEY")
+    if not key or x_api_key != key:
+        raise HTTPException(status_code=401, detail="Invalid API Key")
+
+
 @app.post("/notes", status_code=201, response_model=NoteOut)
 def create_note(note: NoteCreate, db: Session = db_get):
     new_note = Note(title=note.title, content=note.content)
@@ -87,7 +94,9 @@ def create_note(note: NoteCreate, db: Session = db_get):
 def list_notes(search: str | None = None, db: Session = db_get):
     stmt = select(Note)
     if search:
-        stmt = stmt.where(Note.title.ilike(f"%{search}%") | Note.content.ilike(f"%{search}%"))
+        stmt = stmt.where(
+            Note.title.ilike(f"%{search}%") | Note.content.ilike(f"%{search}%")
+        )
     return db.scalars(statement=stmt).all()
 
 
@@ -99,7 +108,11 @@ def get_note(note_id: int, db: Session = db_get):
     raise HTTPException(status_code=404, detail="Note does not exist")
 
 
-@app.post("/notes/{note_id}/study", response_model=gsm.StudyMaterial)
+@app.post(
+    "/notes/{note_id}/study",
+    response_model=gsm.StudyMaterial,
+    dependencies=[Depends(check_key)],
+)
 def generate_study_material(note_id: int, db: Session = db_get):
 
     note = db.get(Note, note_id)
@@ -140,4 +153,3 @@ def list_study_records(note_id: int, db: Session = db_get):
 
     stmt = select(StudyRecord).where(StudyRecord.note_id == note_id)
     return db.scalars(stmt).all()
-    
