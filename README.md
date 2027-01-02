@@ -79,10 +79,25 @@ Use: CTRL + C in the FastAPI terminal to stop the server.
 | 500 | Unexpected Server Error |
 | 502 | It Arises due to bad AI response or a validation error |
 | 422 | Invalid input or notes too thin to generate something |
+| 401 | Expected when the APP API KEY is Invalid. 
 
 ## Known Limitations
 
 1. It generates only 3 questions and answers.
 2. No user accounts so anyone with the access can read all records
 3. Questions are majorly recalling the notes and AI answers should always be checked.
+4. The data resets on each redeploy due to usage of free plan of render so no real database.
+
+## For Testing purpose
+
+Visit https://studyforge-api-235o.onrender.com/docs#/ to use the application and test. 
+APP_API_KEY=ZHSRM9DpJYWLs2PN94j5A8j05QssrUqalUuYw4Bp5mc
+
+## Working display
+
+1)<img width="1869" height="991" alt="image" src="https://github.com/user-attachments/assets/aaaf1556-e6f9-494a-9356-e378848238df" />
+2)<img width="1869" height="991" alt="image" src="https://github.com/user-attachments/assets/a3ff629e-820f-4bfb-b169-e2d405d0ee8a" />
+3)<img width="1869" height="991" alt="image" src="https://github.com/user-attachments/assets/365daf51-ff43-4bc8-9ded-4f71e8b3ade4" />
+
+
 
