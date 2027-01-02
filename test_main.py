@@ -41,6 +41,72 @@ def test_missing_note(client):
     assert response.status_code == 404
 
 def test_blank_title(client):
-    test_note = {"title": "", "content": "Hello, this is a test note 101. Make sure you have a nice day!"}
+    test_note = {"title": "   ", "content": "Hello, this is a test note 101. Make sure you have a nice day!"}
     response = client.post("/notes", json=test_note)
     assert response.status_code == 422
+
+def test_study_success(client, monkeypatch):
+    monkeypatch.setenv("APP_API_KEY", "test-key")
+
+    def fake_generate(content):
+        return main.gsm.StudyMaterial(
+            summary="Fake summary",
+            questions=[main.gsm.QuizQuestion(question="Q?", answer="A")],
+            is_study_material=True
+        )
+
+    monkeypatch.setattr(main.gsm, "generate_study_material", fake_generate)
+
+    test_note = {"title": "Study Note", "content": "This is a note that needs to be studied."}
+    created = client.post("/notes", json=test_note)
+    assert created.status_code == 201
+    note_id = created.json()['id']
+
+    response = client.post(
+        f"/notes/{note_id}/study",
+        headers={"x-api-key": "test-key"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["summary"] == "Fake summary"
+
+def test_study_unauthorized(client, monkeypatch):
+    monkeypatch.setenv("APP_API_KEY", "test-key")
+                       
+    test_note = {"title": "Study Note", "content": "This is a note that needs to be studied."}
+    created = client.post("/notes", json=test_note)
+    assert created.status_code == 201
+    note_id = created.json()['id']
+
+    response = client.post(
+        f"/notes/{note_id}/study",
+        headers={"x-api-key": "wrong-key"}
+    )
+
+    assert response.status_code == 401
+
+def test_study_insufficient(client, monkeypatch):
+    monkeypatch.setenv("APP_API_KEY", "test-key")
+
+    def fake_generate(content):
+            return main.gsm.StudyMaterial(
+                summary="",
+                questions=[],
+                is_study_material=False
+            )
+    
+    monkeypatch.setattr(main.gsm, "generate_study_material", fake_generate)
+    
+    test_note = {"title": "Study Note", "content": "This is a note that needs to be studied."}
+    created = client.post("/notes", json=test_note)
+    assert created.status_code == 201
+    note_id = created.json()['id']
+
+    response = client.post(
+            f"/notes/{note_id}/study",
+            headers={"x-api-key": "test-key"}
+    )
+    
+    assert response.status_code == 422
+    
+    
