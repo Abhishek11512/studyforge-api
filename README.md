@@ -90,8 +90,7 @@ Use: CTRL + C in the FastAPI terminal to stop the server.
 
 ## For Testing purpose
 
-Visit https://studyforge-api-235o.onrender.com/docs#/ to use the application and test. 
-APP_API_KEY=ZHSRM9DpJYWLs2PN94j5A8j05QssrUqalUuYw4Bp5mc
+/study requires API key. Demo key available on request.
 
 ## Running tests
 
