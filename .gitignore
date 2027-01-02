@@ -3,4 +3,4 @@ __pycache__
 *.db
 *.env
 Prompt_output.txt
-
+.pytest_cache/

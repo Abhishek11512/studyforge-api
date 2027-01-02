@@ -1,0 +1,46 @@
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+import main
+
+
+@pytest.fixture
+def client(tmp_path):
+    engine = create_engine(
+        f"sqlite:///{tmp_path}/test.db",
+        connect_args={"check_same_thread": False},
+    )
+    main.Base.metadata.create_all(engine)
+    T_Sess = sessionmaker(engine)
+
+    def test_db():
+        with T_Sess() as db:
+            yield db
+
+    main.app.dependency_overrides[main.get_db] = test_db
+    yield TestClient(main.app)
+    main.app.dependency_overrides.clear()
+
+
+def test_health(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+def test_create_note(client):
+    test_note = {"title": "Test Note", "content": "This one is a test note content."}
+    response = client.post("/notes", json=test_note)
+    assert response.status_code == 201
+    assert response.json()["title"] == test_note["title"]
+    assert response.json()["content"] == test_note["content"]
+
+def test_missing_note(client):
+    response = client.get("/notes/99")
+    assert response.status_code == 404
+
+def test_blank_title(client):
+    test_note = {"title": "", "content": "Hello, this is a test note 101. Make sure you have a nice day!"}
+    response = client.post("/notes", json=test_note)
+    assert response.status_code == 422
